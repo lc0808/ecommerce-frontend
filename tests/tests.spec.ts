@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, Page } from "@playwright/test";
 
 // Home page tests
 test.describe("Home Page", () => {
@@ -420,5 +420,150 @@ test.describe("Favorites", () => {
     await expect(heartIcon).toHaveClass(
       /fill-red-500.*text-red-500|text-red-500.*fill-red-500/
     );
+  });
+});
+
+// Sorting tests
+test.describe("Sorting", () => {
+  const getFinalPrices = async (page: Page) => {
+    const cards = await page
+      .locator("[data-testid=product-card]")
+      .allInnerTexts();
+    return cards.map((text) =>
+      Number(
+        text
+          .match(/R\$ (\d+)/g)!
+          .at(-1)!
+          .replace("R$ ", "")
+      )
+    );
+  };
+
+  test("should sort products by price correctly", async ({ page }) => {
+    await page.goto("/");
+    const sort = page.locator('[data-testid="sort-select"]');
+
+    // Lowest price considers the promotional price
+    await sort.selectOption({ label: "Menor preço" });
+    await expect
+      .poll(async () => {
+        const prices = await getFinalPrices(page);
+        return prices.join() === [...prices].sort((a, b) => a - b).join();
+      })
+      .toBe(true);
+    const [lowest] = await getFinalPrices(page);
+
+    // Highest price reverses the list
+    await sort.selectOption({ label: "Maior preço" });
+    await expect
+      .poll(async () => (await getFinalPrices(page))[0])
+      .toBeGreaterThan(lowest);
+  });
+
+  test("should go back to the first page when sorting", async ({ page }) => {
+    await page.goto("/");
+    await page.locator('button[aria-label="Next page"]').click();
+    await expect(page.locator('button[aria-current="page"]')).toHaveText("2");
+
+    await page
+      .locator('[data-testid="sort-select"]')
+      .selectOption({ label: "Nome" });
+    await expect(page.locator('button[aria-current="page"]')).toHaveText("1");
+  });
+});
+
+// Checkout tests
+test.describe("Checkout", () => {
+  test("should simulate an order and empty the cart", async ({ page }) => {
+    await page.goto("/product/1");
+    await page.locator('[data-testid="add-to-cart"]').click();
+    await page.locator('[data-testid="add-to-cart"]').click();
+    await page.locator('[data-testid="cart-button"]').click();
+    await page.locator('[data-testid="checkout-button"]').click();
+
+    // Verify order summary (2 x R$ 120 + R$ 40 freight)
+    await page.waitForURL("/order");
+    await expect(page.locator("h1")).toHaveText("Pedido confirmado");
+    await expect(page.locator('[data-testid="order-items"]')).toContainText(
+      "2x Tênis Futurista"
+    );
+    await expect(page.locator('[data-testid="order-total"]')).toHaveText(
+      "R$ 280.00"
+    );
+    await expect(page.locator('[data-testid="cart-items"]')).toHaveCount(0);
+
+    // Order is kept after reloading
+    await page.reload();
+    await expect(page.locator("h1")).toHaveText("Pedido confirmado");
+  });
+
+  test("should explain when there is no order", async ({ page }) => {
+    await page.goto("/order");
+    await expect(page.locator("h1")).toHaveText("Nenhum pedido por aqui");
+  });
+});
+
+// Links tests
+test.describe("Links", () => {
+  test("should not have links to missing pages", async ({ page, request }) => {
+    await page.goto("/product/1");
+    await page.locator('[data-testid="add-to-cart"]').click();
+    await page.locator('[data-testid="cart-button"]').click();
+    await page.waitForURL("/cart");
+
+    const paths = await page
+      .locator('a[href^="/"]')
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href")!));
+    expect(paths).toContain("/login");
+    expect(paths).toContain("/help#refunds");
+
+    for (const path of new Set(paths)) {
+      const response = await request.get(path);
+      expect(response.status(), path).toBe(200);
+    }
+  });
+
+  test("should open the category from the footer on any page", async ({
+    page,
+  }) => {
+    for (const path of ["/cart", "/product/1"]) {
+      await page.goto(path);
+      await page
+        .locator("footer")
+        .getByRole("link", { name: "Calças" })
+        .click();
+
+      await expect(page).toHaveURL("/");
+      await expect(page.locator('[data-testid="filter-Calças"]')).toHaveClass(
+        /bg-\[#004197\]/
+      );
+      await expect(page.locator("[data-testid=Produtos]")).toHaveText(
+        "5 Produtos"
+      );
+    }
+  });
+
+  test("should go back to all products from the logo", async ({ page }) => {
+    await page.goto("/");
+    await page.locator('[data-testid="filter-Calças"]').click();
+    await page.locator('[data-testid="product-card"]').first().click();
+    await page.waitForURL(/product/);
+
+    await page.locator('[data-testid="logo"]').click();
+    await expect(page).toHaveURL("/");
+    await expect(page.locator("[data-testid=Produtos]")).toHaveText(
+      "15 Produtos"
+    );
+
+    await page.goto("/cart");
+    await page.locator('[data-testid="footer-logo"]').click();
+    await expect(page).toHaveURL("/");
+  });
+
+  test("should link to the original design version", async ({ page }) => {
+    await page.goto("/");
+    await expect(
+      page.getByRole("link", { name: "conheça a Matiz" })
+    ).toHaveAttribute("href", /matiz-store/);
   });
 });
