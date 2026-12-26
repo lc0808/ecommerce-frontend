@@ -10,19 +10,19 @@ const HelpLinks: React.FC = () => {
         AJUDA
       </Link>
       <Link
-        href={"/refunds"}
+        href="/help#refunds"
         className="text-gray-500 hover:text-gray-700 text-sm underline underline-offset-2"
       >
         REEMBOLSOS
       </Link>
       <Link
-        href={"/shipping"}
+        href="/help#shipping"
         className="text-gray-500 hover:text-gray-700 text-sm underline underline-offset-2"
       >
         ENTREGAS E FRETE
       </Link>
       <Link
-        href={"returns"}
+        href="/help#returns"
         className="text-gray-500 hover:text-gray-700 text-sm underline underline-offset-2"
       >
         TROCAS E DEVOLUÇÕES
