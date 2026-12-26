@@ -2,13 +2,17 @@
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { useLocalStorage } from "../hooks/useLocalStorage";
-import { CartContentType, CartItem } from "../types/cart";
+import { CartContentType, CartItem, Order } from "../types/cart";
 import { Product } from "../types/product";
 
 const CartContext = createContext<CartContentType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useLocalStorage<CartItem[]>("cart", []);
+  const [lastOrder, setLastOrder] = useLocalStorage<Order | null>(
+    "last-order",
+    null
+  );
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -65,12 +69,24 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     );
   }, [items]);
 
+  const placeOrder = (freight: number) => {
+    setLastOrder({
+      number: Date.now().toString().slice(-6),
+      items,
+      subtotal: cartSummary.totalPrice,
+      freight,
+    });
+    clearCart();
+  };
+
   const value = {
     items,
     addItem,
     removeItem,
     updateItemQuantity,
     clearCart,
+    placeOrder,
+    lastOrder,
     totalItems: cartSummary.totalItems,
     totalPrice: cartSummary.totalPrice,
   };

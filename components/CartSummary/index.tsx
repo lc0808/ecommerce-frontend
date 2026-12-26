@@ -1,3 +1,5 @@
+import { useRouter } from "next/navigation";
+import { startTransition } from "react";
 import { useCartContext } from "../../contexts/CartContext";
 import { Button } from "../Button";
 
@@ -7,7 +9,15 @@ type CartSummaryProps = {
 };
 
 const CartSummary: React.FC<CartSummaryProps> = ({ totalPrice, freight }) => {
-  const { clearCart } = useCartContext();
+  const router = useRouter();
+  const { clearCart, placeOrder } = useCartContext();
+
+  const handleCheckout = () => {
+    startTransition(() => {
+      router.push("/order");
+      placeOrder(freight ?? 0);
+    });
+  };
 
   return (
     <div className="bg-white rounded-lg shadow-sm p-6 h-fit">
@@ -26,7 +36,13 @@ const CartSummary: React.FC<CartSummaryProps> = ({ totalPrice, freight }) => {
           <span>Total</span>
           <span>R${(totalPrice + (freight ?? 0)).toFixed(2)}</span>
         </div>
-        <Button className="w-full mt-6">FINALIZAR COMPRA</Button>
+        <Button
+          className="w-full mt-6"
+          onClick={handleCheckout}
+          data-testid="checkout-button"
+        >
+          FINALIZAR COMPRA
+        </Button>
         <Button
           className="w-full mt-2"
           variant="destructive"
