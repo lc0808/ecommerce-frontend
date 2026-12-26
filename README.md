@@ -2,6 +2,12 @@
 
 Este projeto é um desafio para implementar um e-commerce de vestuário utilizando a API disponibilizada pelos organizadores do desafio. O objetivo é criar uma plataforma onde os usuários possam visualizar produtos, filtrá-los por categoria, adicionar/remover itens do carrinho e navegar entre as páginas de produtos de forma paginada.
 
+## 🔁 Duas versões da mesma loja
+
+Esta versão segue os protótipos do desafio. Os mesmos produtos também existem em uma versão com direção visual própria, a **Matiz**: [site](https://matiz-store-lucasvieira-dev.vercel.app/) e [código](https://github.com/lc0808/matiz-store).
+
+As duas são demonstrações: os pedidos são simulados e nada é cobrado ou entregue.
+
 ## 🎨 Design e Protótipos
 
 O design do site foi desenvolvido seguindo os protótipos abaixo como embasamento visual. Estes servem como referência para a estrutura e layout da aplicação:
@@ -32,9 +38,11 @@ O design do site foi desenvolvido seguindo os protótipos abaixo como embasament
 - ✅ Listagem de produtos com paginação (realizada no frontend)
 - ✅ Filtragem por categorias fixas (Camisetas, Calças, Tênis)
 - ✅ Busca de produtos por nome, com gerenciamento de estado usando Context API
+- ✅ Ordenação por menor preço, maior preço e nome, considerando o preço promocional
 - ✅ Página de detalhes do produto
 - ✅ Adicionar e remover produtos do carrinho
 - ✅ Exibição dinâmica do número de itens no carrinho
+- ✅ Finalização de compra simulada, com o resumo do pedido
 - ✅ Interface responsiva e acessível
 - ✅ Testes end-to-end (E2E) para validação automatizada
 
