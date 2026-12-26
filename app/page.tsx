@@ -1,6 +1,7 @@
 "use client";
 
 import ProductFilter from "../components/ProductFilter";
+import ProductSort from "../components/ProductSort";
 import ProductCard from "../components/ProductCard";
 import { useProductContext } from "../contexts/ProductContext";
 import Loading from "../components/Loading";
@@ -42,10 +43,14 @@ export default function Home() {
 
       {!isLoading && (
         <>
-          <div className="flex justify-between px-10">
-            <p className="text-lg" data-testid="Produtos">
+          <div className="flex justify-between items-center gap-4 px-10">
+            <p
+              className="text-base sm:text-lg whitespace-nowrap"
+              data-testid="Produtos"
+            >
               {filteredProducts.length} Produtos
             </p>
+            <ProductSort />
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4 px-10 pt-14 ">

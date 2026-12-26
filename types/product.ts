@@ -5,6 +5,13 @@ export enum ProductCategory {
   Pants = "Calças",
 }
 
+export enum SortOrder {
+  Default = "default",
+  LowestPrice = "lowest-price",
+  HighestPrice = "highest-price",
+  Name = "name",
+}
+
 export type Product = {
   id: string;
   name: string;

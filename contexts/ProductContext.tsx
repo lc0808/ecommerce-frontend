@@ -1,8 +1,9 @@
 "use client";
 
 import { createContext, useContext, useState, ReactNode } from "react";
-import { Product, ProductCategory } from "../types/product";
+import { Product, ProductCategory, SortOrder } from "../types/product";
 import { useFilteredProducts } from "../hooks/useFilteredProducts";
+import { sortProducts } from "../lib/sortProducts";
 import { normalizeText } from "../lib/utils";
 
 type ProductContextType = {
@@ -11,6 +12,8 @@ type ProductContextType = {
   activeFilter: ProductCategory;
   setActiveFilter: (filter: ProductCategory) => void;
   setSearchTerm: (term: string) => void;
+  sortOrder: SortOrder;
+  setSortOrder: (order: SortOrder) => void;
   filteredProducts: Product[];
   isLoading: boolean;
   error: Error | null;
@@ -22,6 +25,8 @@ const ProductContext = createContext<ProductContextType>({
   activeFilter: ProductCategory.All,
   setActiveFilter: () => {},
   setSearchTerm: () => {},
+  sortOrder: SortOrder.Default,
+  setSortOrder: () => {},
   filteredProducts: [],
   isLoading: false,
   error: null,
@@ -33,11 +38,14 @@ export function ProductProvider({ children }: { children: ReactNode }) {
   );
   const { products, isLoading, error } = useFilteredProducts(activeFilter);
   const [searchTerm, setSearchTerm] = useState("");
+  const [sortOrder, setSortOrder] = useState<SortOrder>(SortOrder.Default);
 
-  const filteredProducts =
+  const filteredProducts = sortProducts(
     products?.filter((product) =>
       normalizeText(product.name).includes(normalizeText(searchTerm))
-    ) ?? [];
+    ) ?? [],
+    sortOrder
+  );
 
   return (
     <ProductContext.Provider
@@ -47,6 +55,8 @@ export function ProductProvider({ children }: { children: ReactNode }) {
         activeFilter,
         setActiveFilter,
         setSearchTerm,
+        sortOrder,
+        setSortOrder,
         filteredProducts,
         isLoading,
         error: error as Error | null,
